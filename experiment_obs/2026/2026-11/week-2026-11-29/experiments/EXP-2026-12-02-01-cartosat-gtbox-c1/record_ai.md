@@ -75,3 +75,7 @@ Of 235 Pixels-SOC missile false positives, 231 have Functionality `Nil` and four
 | Transporter | Nil | 5 | 0 | 5 | 0.0% |
 
 The subgroup counts sum exactly to the existing 13 Launcher, five Transloader and five Transporter GT objects.
+
+## Lossless review UI — running implementation
+
+Task `RN-20261202-cartosat-review-ui` is building a read-only local browser interface under the experiment `ui/` directory. It will filter all 3,933 predictions by detailed attributes and classification outcome, and derive lossless unscaled crops from the original `images2x` PNGs with separate overlays. The required acceptance case is `SOC=Pixels`, `Functionality=Transloader`, `Is_Empty=Nil`, `GT=missile` → five rows, four correct and one missed. Port 8766 is reserved for loopback preview. Final status and tests are pending.
