@@ -79,3 +79,7 @@ The subgroup counts sum exactly to the existing 13 Launcher, five Transloader an
 ## Lossless review UI — running implementation
 
 Task `RN-20261202-cartosat-review-ui` is building a read-only local browser interface under the experiment `ui/` directory. It will filter all 3,933 predictions by detailed attributes and classification outcome, and derive lossless unscaled crops from the original `images2x` PNGs with separate overlays. The required acceptance case is `SOC=Pixels`, `Functionality=Transloader`, `Is_Empty=Nil`, `GT=missile` → five rows, four correct and one missed. Port 8766 is reserved for loopback preview. Final status and tests are pending.
+
+### UI completion
+
+The UI is complete and running loopback-only in tmux `cartosat_c1_ui` on port 8766. Its critical preset returns exactly five Transloader+Nil missile instances, with four correct and one predicted radar. Six unit tests pass, live API/crop smoke tests pass, all source PNG encodings are compatible, and traversal probes return 404. Lossless crops preserve original raster pixels; overlays are browser SVG. Source and run instructions: `/sfs/vlm_qwen/experiments/2026-12-02/16_cartosat_gtbox_c1/ui/README.md`.
