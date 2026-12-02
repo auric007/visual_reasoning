@@ -49,3 +49,13 @@ Exact row-level joins to detailed-label column 22 produced the following descrip
 | Temporal | 12 | undefined/.000/.000 | 0/0/3 | 1.000/.833/.909 | 5/0/1 |
 
 The non-Pixels target denominators are tiny and the current data documentation does not define SOC semantics. Source: `/sfs/vlm_qwen/experiments/2026-12-02/16_cartosat_gtbox_c1/reports/SOC_METRICS.md`.
+
+### Pixels missile Functionality split
+
+| Functionality | Missile GT | TP | FN | Recall | Wrong prediction |
+|---|---:|---:|---:|---:|---|
+| Launcher | 13 | 12 | 1 | 92.3% | one radar |
+| Transloader | 5 | 4 | 1 | 80.0% | one radar |
+| Transporter | 5 | 0 | 5 | 0.0% | three radar, two other |
+
+Of 235 Pixels-SOC missile false positives, 231 have Functionality `Nil` and four have `Support`; none are annotated as Launcher, Transloader or Transporter. Source: `/sfs/vlm_qwen/experiments/2026-12-02/16_cartosat_gtbox_c1/reports/PIXELS_MISSILE_FUNCTIONALITY.md`.
