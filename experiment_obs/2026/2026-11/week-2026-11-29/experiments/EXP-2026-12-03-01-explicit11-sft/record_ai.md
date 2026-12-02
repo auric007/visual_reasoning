@@ -1,0 +1,26 @@
+# EXP-2026-12-03-01 — AI experiment record
+
+Author: AI agent (Codex). Human companion: [record.md](record.md).
+
+## Authorization and question
+
+The researcher authorized an eleven-output class-only Qwen3-VL run to reduce radar/missile false acceptance by learning explicit confusers. Outputs are radar, missile, military-support-vehicle, smallvehicle, camo, logistic, tank, arty, aerial, other and background.
+
+The ten listed Cartosat scenes remain the score set and five Cartosat scenes are direct training data. External POC/UP42 geographic duplicates and test exposure are explicitly allowed for this best-number run. Therefore the final score is an exposure-contaminated diagnostic, not unseen-site generalization.
+
+## Data and recipe
+
+| Split | Rows | Notes |
+|---|---:|---|
+| source candidates | 68,649 | annotated objects after source Delete filtering |
+| unique train | 8,273 | includes all 1,061 five-scene Cartosat training objects |
+| scene-separated source dev | 982 | no source-scene overlap with unique train |
+| balanced training epoch | 11,000 | 1,000 rows per output via deterministic oversampling |
+
+V0 uses Qwen3-VL-8B-Instruct, paired close/context images, class-only answer+EOS supervision, text and visual-merger LoRA r8/alpha16, frozen vision blocks, LR 1e-4, batch 1 × accumulation 8, seed 20261202 and one epoch.
+
+## Status
+
+Dataset rendering, V0 preflight/training and dev/test evaluation are queued in detached tmux sessions `cartosat_explicit11_build`, `cartosat_explicit11_v0` and `cartosat_explicit11_eval`. At the last observed milestone, rendering had reached 300/796 training scenes. No training metric or evaluation result is yet claimed.
+
+Original artifacts: `/sfs/vlm_qwen/experiments/2026-12-02/19_cartosat_explicit_confuser_sft/`.
