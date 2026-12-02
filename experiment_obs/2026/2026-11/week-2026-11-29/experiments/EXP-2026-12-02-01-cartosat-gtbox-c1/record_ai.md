@@ -18,8 +18,21 @@ Task ID `RN-20261202-cartosat-gtbox-c1`. The researcher explicitly selected the 
 
 ## Results and failures
 
-Implementation tests passed. Preparation produced exactly 3,933 candidates across 15 scenes with the expected class totals. A two-row GPU smoke test passed at 1.04 seconds per row after model loading. The first preparation attempt exposed one missing optional dependency (Shapely); it was removed without changing the project environment, and strict polygon geometry tests pass. Final metrics still require exactly 3,933 predictions.
+Implementation tests passed. Preparation produced exactly 3,933 candidates across 15 scenes with the expected class totals. A two-row GPU smoke test passed at 1.04 seconds per row after model loading. The first preparation attempt exposed one missing optional dependency (Shapely); it was removed without changing the project environment, and strict polygon geometry tests pass.
+
+The full inference completed normally with 3,933 unique predictions, no missing/extra IDs and no invalid formats.
+
+| Cohort | Class | Support | TP | FP | FN | Precision | Recall | F1 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| All scored GT boxes | radar | 15 | 8 | 172 | 7 | 0.044 | 0.533 | 0.082 |
+| All scored GT boxes | missile | 35 | 22 | 245 | 13 | 0.082 | 0.629 | 0.146 |
+| All scored GT boxes | other | 3,883 | 3,339 | 12 | 544 | 0.996 | 0.860 | 0.923 |
+| Outside POC-training footprints | radar | 5 | 0 | 105 | 5 | 0.000 | 0.000 | 0.000 |
+| Outside POC-training footprints | missile | 2 | 0 | 98 | 2 | 0.000 | 0.000 | 0.000 |
+| Outside POC-training footprints | other | 2,654 | 2,354 | 6 | 300 | 0.997 | 0.887 | 0.939 |
+
+Original report: `/sfs/vlm_qwen/experiments/2026-12-02/16_cartosat_gtbox_c1/reports/FINAL.md`. Per-scene details and raw-class false-positive breakdown are saved beside it.
 
 ## Decision and next proposal
 
-Pending observed results. A later Stage1-box evaluation will be a separate experiment when those boxes are supplied.
+C1 has poor external-stream radar/missile precision despite moderate full-cohort conditional recall. Most target support is at POC-training footprints, and the small geographically cleaner target cohort was entirely missed. This benchmark is suitable as a fixed baseline for the later Stage1-box evaluation, which must remain a separate end-to-end experiment.
