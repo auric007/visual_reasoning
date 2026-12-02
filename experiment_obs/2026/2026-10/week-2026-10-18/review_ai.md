@@ -63,6 +63,6 @@ The previous plan also lists the CoT-faithfulness and cross-modal data-selection
 - [Experiment 10: all-80 audit](/sfs/vlm_qwen/experiments/2026-10-19/10_all80_inclusive_eval/reports/FULL_METRICS.md).
 - [Permanent IDs and error exports](/sfs/vlm_qwen/experiments/2026-10-19/10_all80_inclusive_eval/reports/comparison_ids/).
 - [Earlier partial weekly report](weekly_report_ai.md).
-- [Original weekly plan](plan.md).
+- [Original weekly plan](Projects/vlm/experiment_obs/2026/2026-10/week-2026-10-18/plan.md).
 
 The research code is unversioned; notebook Git history is separate. This review covers the evidence available in the saved files and does not claim to capture unobserved manual work.

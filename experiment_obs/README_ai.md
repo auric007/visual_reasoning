@@ -12,7 +12,7 @@ slots, not statements attributed to the researcher.
 
 | Purpose | Human source | AI notes |
 |---|---|---|
-| Long-term plan | [plan](plan.md) | [plan AI](plan_ai.md) |
+| Long-term plan | [plan](Projects/vlm/experiment_obs/plan.md) | [plan AI](plan_ai.md) |
 | Current notebook state | [state](state.md) | [state AI](state_ai.md) |
 | Findings | [findings](knowledge/findings.md) | [findings AI](knowledge/findings_ai.md) |
 | Decisions | [decisions](knowledge/decisions.md) | [decisions AI](knowledge/decisions_ai.md) |

@@ -1,6 +1,6 @@
 # Experiments for 25–31 October 2026
 
-Author: Codex. Human companion: [plan.md](plan.md).
+Author: Codex. Human companion: [plan.md](Projects/vlm/experiment_obs/2026/2026-10/week-2026-10-25/plan.md).
 
 Updated: 26 October 2026, 15:56 IST. Task: `RN-20261026-week-start`.
 

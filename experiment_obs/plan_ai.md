@@ -1,6 +1,6 @@
 # Notebook plan
 
-Author: AI agent (Codex). Human companion: [plan.md](plan.md).
+Author: AI agent (Codex). Human companion: [plan.md](Projects/vlm/experiment_obs/plan.md).
 
 Scope: document substantive work on this project's Qwen3-VL SFT/GRPO research,
 with traceable links to original evidence and clear separation of human and AI notes.
