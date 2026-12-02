@@ -28,3 +28,7 @@ Original artifacts: `/sfs/vlm_qwen/experiments/2026-12-02/19_cartosat_explicit_c
 ### Active execution milestone
 
 The data build completed successfully. Exact 11-class answer+EOS masks passed, with 1,036–1,310 input tokens and no truncation. A one-step L40S smoke test passed at 17.8 GiB peak allocation. The full V0 run is active at 9/1,375 steps; early median throughput is 4.83 seconds per optimizer step and the early training-only ETA is 1.83 hours. Dev and ten-scene evaluation remain queued. No evaluation result is yet claimed.
+
+### Failure and recovery
+
+The initial full run stopped at step 530 because a large crop pair required 2,512 multimodal prompt tokens under a 2,048-token collator cap. This explicit processor error was not an OOM. The largest fixed-dataset pair was independently measured at 2,606 total tokens. The cap was raised to 3,072, the largest pair was added to mandatory preflight, and all class+EOS checks passed. Training resumed from `checkpoint-500` and advanced beyond that checkpoint; dev/test evaluation was requeued. No completed score is yet claimed.
