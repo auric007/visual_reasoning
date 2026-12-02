@@ -24,3 +24,7 @@ V0 uses Qwen3-VL-8B-Instruct, paired close/context images, class-only answer+EOS
 Dataset rendering, V0 preflight/training and dev/test evaluation are queued in detached tmux sessions `cartosat_explicit11_build`, `cartosat_explicit11_v0` and `cartosat_explicit11_eval`. At the last observed milestone, rendering had reached 300/796 training scenes. No training metric or evaluation result is yet claimed.
 
 Original artifacts: `/sfs/vlm_qwen/experiments/2026-12-02/19_cartosat_explicit_confuser_sft/`.
+
+### Active execution milestone
+
+The data build completed successfully. Exact 11-class answer+EOS masks passed, with 1,036–1,310 input tokens and no truncation. A one-step L40S smoke test passed at 17.8 GiB peak allocation. The full V0 run is active at 9/1,375 steps; early median throughput is 4.83 seconds per optimizer step and the early training-only ETA is 1.83 hours. Dev and ten-scene evaluation remain queued. No evaluation result is yet claimed.
