@@ -36,3 +36,16 @@ Original report: `/sfs/vlm_qwen/experiments/2026-12-02/16_cartosat_gtbox_c1/repo
 ## Decision and next proposal
 
 C1 has poor external-stream radar/missile precision despite moderate full-cohort conditional recall. Most target support is at POC-training footprints, and the small geographically cleaner target cohort was entirely missed. This benchmark is suitable as a fixed baseline for the later Stage1-box evaluation, which must remain a separate end-to-end experiment.
+
+## SOC-wise follow-up
+
+Exact row-level joins to detailed-label column 22 produced the following descriptive breakdown:
+
+| SOC | Objects | Radar P/R/F1 | Radar TP/FP/FN | Missile P/R/F1 | Missile TP/FP/FN |
+|---|---:|---|---|---|---|
+| Pixels | 3,621 | .041/.778/.077 | 7/166/2 | .064/.696/.117 | 16/235/7 |
+| Site | 279 | .167/1.000/.286 | 1/5/0 | .143/.333/.200 | 1/6/2 |
+| Third_Party | 21 | .000/.000/.000 | 0/1/2 | .000/.000/.000 | 0/4/3 |
+| Temporal | 12 | undefined/.000/.000 | 0/0/3 | 1.000/.833/.909 | 5/0/1 |
+
+The non-Pixels target denominators are tiny and the current data documentation does not define SOC semantics. Source: `/sfs/vlm_qwen/experiments/2026-12-02/16_cartosat_gtbox_c1/reports/SOC_METRICS.md`.
