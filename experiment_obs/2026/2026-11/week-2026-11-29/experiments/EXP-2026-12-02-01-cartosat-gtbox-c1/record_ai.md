@@ -14,11 +14,11 @@ Task ID `RN-20261202-cartosat-gtbox-c1`. The researcher explicitly selected the 
 - Input: exact C1 close/context crop and exact four-label prompt. The candidate is cyan, annotated neighbours are gray, and the opaque ID is class-neutral.
 - Artifacts: `/sfs/vlm_qwen/experiments/2026-12-02/16_cartosat_gtbox_c1/`.
 - Code root `/sfs/vlm_qwen` is unversioned; this experiment records exact paths and hashes in its output files.
-- Status: running preparation as of 2026-12-02 15:00 IST.
+- Status: full cohort preparation completed and full inference is ready to launch as of 2026-12-02 15:18 IST.
 
 ## Results and failures
 
-Pending. Final metrics require exactly 3,933 predictions.
+Implementation tests passed. Preparation produced exactly 3,933 candidates across 15 scenes with the expected class totals. A two-row GPU smoke test passed at 1.04 seconds per row after model loading. The first preparation attempt exposed one missing optional dependency (Shapely); it was removed without changing the project environment, and strict polygon geometry tests pass. Final metrics still require exactly 3,933 predictions.
 
 ## Decision and next proposal
 
