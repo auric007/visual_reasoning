@@ -59,3 +59,19 @@ The non-Pixels target denominators are tiny and the current data documentation d
 | Transporter | 5 | 0 | 5 | 0.0% | three radar, two other |
 
 Of 235 Pixels-SOC missile false positives, 231 have Functionality `Nil` and four have `Support`; none are annotated as Launcher, Transloader or Transporter. Source: `/sfs/vlm_qwen/experiments/2026-12-02/16_cartosat_gtbox_c1/reports/PIXELS_MISSILE_FUNCTIONALITY.md`.
+
+#### Functionality × Is_Empty(ML)
+
+| Functionality | Is_Empty | GT | TP | FN | Recall |
+|---|---|---:|---:|---:|---:|
+| Launcher | Yes | 0 | 0 | 0 | undefined |
+| Launcher | No | 12 | 11 | 1 | 91.7% |
+| Launcher | Nil | 1 | 1 | 0 | 100% |
+| Transloader | Yes | 0 | 0 | 0 | undefined |
+| Transloader | No | 0 | 0 | 0 | undefined |
+| Transloader | Nil | 5 | 4 | 1 | 80.0% |
+| Transporter | Yes | 0 | 0 | 0 | undefined |
+| Transporter | No | 0 | 0 | 0 | undefined |
+| Transporter | Nil | 5 | 0 | 5 | 0.0% |
+
+The subgroup counts sum exactly to the existing 13 Launcher, five Transloader and five Transporter GT objects.
