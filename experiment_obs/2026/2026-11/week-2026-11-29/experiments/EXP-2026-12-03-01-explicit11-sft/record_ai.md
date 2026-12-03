@@ -43,3 +43,7 @@ V0 completed 1,375 steps and both evaluations completed with valid answer tags o
 | ten-scene Cartosat test | 2,872 | .000 | .000 | undefined/.000/.000 |
 
 Test predictions were background 2,855, arty 16 and other 1. Radar and missile each had zero predictions and zero true positives; all 44 target GT candidates became background. This is a real generated-output collapse, not parser failure, because all 2,872 outputs used valid answer tags. Exact cause remains unknown; a domain/background-shortcut mismatch is plausible but unproven. Do not promote this adapter or automatically start V1 from it.
+
+## Root cause established after completion
+
+The actual rendered identifier was class-correlated. All 7,873 non-background unique training images used a visible `e...` banner; all 400 background training images used visible `n...` banners. Dev preserved the same separation (902 `e...` non-background, 80 `n...` background), while every one of the 2,872 Cartosat test images used an `n...` banner. The renderer writes the identifier directly into the top-left pixels. Thus `n -> background` was a perfect train/dev shortcut and explains the test collapse. This supersedes the earlier unknown-cause wording. The failed preflight did not test rendered-text/label independence.

@@ -49,6 +49,10 @@ shortcut-supervision and long-target anchoring failure. A same-data, same-recipe
 class-only-versus-CoT ablation is still required before claiming CoT itself causes
 the metric gap. [Daily synthesis](../2026/2026-11/week-2026-11-08/daily/2026-11-11_ai.md).
 
+## 3 December 2026 — explicit-confuser V0 failed through visible ID leakage
+
+In the eleven-class Cartosat V0 corpus, the top-left identifier rendered into pixels was a perfect label shortcut: all 7,873 non-background unique training crops and 902 non-background dev crops displayed `e...`; all 400 background train crops and 80 background dev crops displayed `n...`; all 2,872 test crops displayed `n...`. Dev background recall was 80/80, while test predictions were 2,855 background, 16 arty and one other. The renderer explicitly writes the identifier with `draw.text`. Therefore the supported cause is `n -> background` shortcut learning, not parser failure or unexplained domain shift. Any future corpus must remove visible IDs or sample them independently of class/split and must assert rendered-text/label independence before training. [Daily evidence](../2026/2026-11/week-2026-11-29/daily/2026-12-03_ai.md).
+
 ## 2026-11-12 — controlled target format and real-stream fusion
 
 On an identical 1,960-row neutralized R1 corpus, changing only the supervised
