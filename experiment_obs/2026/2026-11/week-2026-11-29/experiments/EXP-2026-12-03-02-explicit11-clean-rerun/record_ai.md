@@ -37,3 +37,7 @@ The fresh-base run completed at 1,375 optimizer steps. All 982 dev rows and all 
 Test target counts were 26 TP, 55 FP and 18 FN in the binary radar-or-missile view. This is a successful correction of the experiment-19 leakage collapse, where all 44 targets were rejected and target F1 was zero. Compared with the prior fixed-C1 UP42-matched diagnostic, target precision rose .142→.321 and F1 .242→.416, but target recall fell .818→.591. Missile recall was unchanged at .633 while radar recall fell .571→.214. The remaining problem is radar under-detection plus 55 non-target false accepts, not parser failure or background collapse.
 
 The test score remains exposure-contaminated by the researcher-approved source policy and must not be presented as unseen-site generalization. Primary evidence: `reports/DEV_METRICS.md`, `reports/TEST_METRICS.md`, `eval/{dev,test}_METRICS.json`, and `TRAINING_COMPLETE.json`.
+
+## Radar error analysis
+
+Radar test recall is 3/14. The eleven misses split into military-support-vehicle 6, missile 3, arty 1 and camo 1. The unique training set's 1,000 radar rows contain only one direct Cartosat radar example; the other 999 are external lowres-POC/UP42. Eight misses have a short box side no larger than 18.6 pixels, and failures are scene-correlated. This supports target-domain undercoverage and low-resolution confusability as the primary explanation. Frozen-vision limitations remain a hypothesis pending a controlled arm. See `reports/RADAR_RECALL_DIAGNOSIS.md`.
