@@ -1,0 +1,15 @@
+# AI experiment record
+
+Human companion: [record.md](record.md)
+
+## Authorization and objective
+
+Task ID: `RN-20261203-cartosat-radar-iterative`
+
+The researcher authorized iterative experiments aimed at improving Cartosat performance while retaining the five Cartosat training scenes and ten-scene GT-box diagnostic. The immediate objective is to determine whether radar failures arise from target scale/context dilution before paying for another full training run.
+
+## Protocol
+
+The first experiment is an inference-only probe on the same 14 Cartosat radar GT boxes using the completed clean explicit-confuser V0 checkpoint. It holds model, prompt, labels and decoding fixed while changing only the paired views: baseline padding 150+500; tighter 60+150; tighter 30+90; duplicated padding-150 close view; and duplicated padding-60 close view. A target-only recall gain is not sufficient: a promising variant must subsequently be scored on all 2,872 candidates to measure false-positive cost.
+
+The ten-scene cohort is already test-selected/exposure-contaminated by prior researcher-approved optimization. Results are diagnostic best-number evidence, not untouched generalization.
