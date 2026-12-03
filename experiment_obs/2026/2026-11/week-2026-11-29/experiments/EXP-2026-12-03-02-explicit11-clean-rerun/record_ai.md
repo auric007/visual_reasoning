@@ -24,3 +24,16 @@ The read-only plan and geometry pass reproduced 8,273 unique train rows, 982 sou
 ### Validated launch milestone
 
 The build completed and checked 24,254 image references. All classes and splits use the same non-rendered `u...` metadata IDs; no clean render path calls the text/banner overlay. Direct visual checks of annotated and reconstructed-background crops show boxes without the banner. The largest pair is exactly 2,606 tokens under the 3,072 cap. Answer+EOS, evaluator and one-step GPU smoke tests passed. Full fresh-base V0 training is active at 3/1,375 steps; dev and test evaluation remain chained afterward. No final metric is yet claimed.
+
+## Final observed result
+
+The fresh-base run completed at 1,375 optimizer steps. All 982 dev rows and all 2,872 ten-scene GT-box test rows were evaluated, with valid answer tags on every row.
+
+| Cohort | Radar P/R/F1 | Missile P/R/F1 | Binary radar-or-missile P/R/F1 |
+|---|---:|---:|---:|
+| Dev | .730/.730/.730 | .529/.720/.610 | .708/.835/.766 |
+| Test | .214/.214/.214 | .284/.633/.392 | .321/.591/.416 |
+
+Test target counts were 26 TP, 55 FP and 18 FN in the binary radar-or-missile view. This is a successful correction of the experiment-19 leakage collapse, where all 44 targets were rejected and target F1 was zero. Compared with the prior fixed-C1 UP42-matched diagnostic, target precision rose .142→.321 and F1 .242→.416, but target recall fell .818→.591. Missile recall was unchanged at .633 while radar recall fell .571→.214. The remaining problem is radar under-detection plus 55 non-target false accepts, not parser failure or background collapse.
+
+The test score remains exposure-contaminated by the researcher-approved source policy and must not be presented as unseen-site generalization. Primary evidence: `reports/DEV_METRICS.md`, `reports/TEST_METRICS.md`, `eval/{dev,test}_METRICS.json`, and `TRAINING_COMPLETE.json`.
