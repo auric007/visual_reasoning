@@ -17,3 +17,5 @@ The ten-scene cohort is already test-selected/exposure-contaminated by prior res
 ## View-probe result and next run
 
 The 70-inference probe completed. Baseline recovered 3/14 radars. Tight 60+150, tight 30+90 and duplicated close-150 each recovered 4/14; duplicated tight-60 remained 3/14. The changes were unstable rather than monotonic: tight 60+150 recovered two baseline misses but regressed one baseline-correct radar. Because target-only recall does not reveal false positives, tight 60+150 is now being evaluated on all 2,872 test candidates before any training recipe is changed.
+
+A second arm is queued behind that full-cohort evaluation: fresh-base training on the unchanged clean corpus with the same language/merger LoRA plus LoRA on only vision blocks 23–26. Language/merger LR remains 1e-4; vision LR is 1e-5. It includes preflight and one-step smoke tests, then dev and baseline-view test evaluation. This isolates vision adaptation from view changes and data changes.
