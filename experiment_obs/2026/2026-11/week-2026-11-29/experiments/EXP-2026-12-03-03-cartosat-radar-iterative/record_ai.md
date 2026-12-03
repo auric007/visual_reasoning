@@ -13,3 +13,7 @@ The researcher authorized iterative experiments aimed at improving Cartosat perf
 The first experiment is an inference-only probe on the same 14 Cartosat radar GT boxes using the completed clean explicit-confuser V0 checkpoint. It holds model, prompt, labels and decoding fixed while changing only the paired views: baseline padding 150+500; tighter 60+150; tighter 30+90; duplicated padding-150 close view; and duplicated padding-60 close view. A target-only recall gain is not sufficient: a promising variant must subsequently be scored on all 2,872 candidates to measure false-positive cost.
 
 The ten-scene cohort is already test-selected/exposure-contaminated by prior researcher-approved optimization. Results are diagnostic best-number evidence, not untouched generalization.
+
+## View-probe result and next run
+
+The 70-inference probe completed. Baseline recovered 3/14 radars. Tight 60+150, tight 30+90 and duplicated close-150 each recovered 4/14; duplicated tight-60 remained 3/14. The changes were unstable rather than monotonic: tight 60+150 recovered two baseline misses but regressed one baseline-correct radar. Because target-only recall does not reveal false positives, tight 60+150 is now being evaluated on all 2,872 test candidates before any training recipe is changed.
