@@ -20,3 +20,7 @@ The researcher still permits train/test geographic exposure for a best-number di
 ## Launch status
 
 The read-only plan and geometry pass reproduced 8,273 unique train rows, 982 source-dev rows, 2,872 test rows and the original per-class selection. The new builder regenerates background crops from saved Level-2 source geometry rather than editing contaminated images. Compilation and shell checks passed. Detached session `cartosat_explicit11_clean_build` is rendering the corpus; `cartosat_explicit11_clean_run` waits for the validated READY marker, then performs token/supervision/evaluator checks, a one-step fresh-base smoke test, full one-epoch V0 training, dev evaluation and test evaluation. No metric is yet claimed.
+
+### Validated launch milestone
+
+The build completed and checked 24,254 image references. All classes and splits use the same non-rendered `u...` metadata IDs; no clean render path calls the text/banner overlay. Direct visual checks of annotated and reconstructed-background crops show boxes without the banner. The largest pair is exactly 2,606 tokens under the 3,072 cap. Answer+EOS, evaluator and one-step GPU smoke tests passed. Full fresh-base V0 training is active at 3/1,375 steps; dev and test evaluation remain chained afterward. No final metric is yet claimed.
