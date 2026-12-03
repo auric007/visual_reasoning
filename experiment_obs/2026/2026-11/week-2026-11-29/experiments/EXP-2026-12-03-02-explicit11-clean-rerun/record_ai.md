@@ -16,3 +16,7 @@ The researcher authorized a fresh rerun of the eleven-class class-only Qwen3-VL 
 - evaluate source dev and the same 2,872 ten-scene Cartosat GT candidates.
 
 The researcher still permits train/test geographic exposure for a best-number diagnostic. No result is yet claimed.
+
+## Launch status
+
+The read-only plan and geometry pass reproduced 8,273 unique train rows, 982 source-dev rows, 2,872 test rows and the original per-class selection. The new builder regenerates background crops from saved Level-2 source geometry rather than editing contaminated images. Compilation and shell checks passed. Detached session `cartosat_explicit11_clean_build` is rendering the corpus; `cartosat_explicit11_clean_run` waits for the validated READY marker, then performs token/supervision/evaluator checks, a one-step fresh-base smoke test, full one-epoch V0 training, dev evaluation and test evaluation. No metric is yet claimed.
