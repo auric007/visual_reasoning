@@ -41,3 +41,17 @@ Two controlled arms completed:
 Neither intervention improved the baseline. Tight inference gained one radar TP but added 36 radar FP, and V1 vision LoRA lost one radar TP.
 
 V2 completed data generation (11,000 train rows, 982 dev rows) but stopped before training because `reports/` did not exist when the imported trainer wrote its loss-mask audit. The builder and a build-skipping resume wrapper were fixed; `cartosat_tight_train_resume` is active. V3 remains waiting on V2's completion marker. No V2/V3 metric is yet claimed.
+
+## Final outcome
+
+The recovered V2 and queued V3 both completed at 1,375 optimizer steps and evaluated all 982 dev and 2,872 test rows. The complete controlled comparison is:
+
+| Arm | Radar P/R/F1 | Missile P/R/F1 | Binary target P/R/F1 |
+|---|---:|---:|---:|
+| Clean V0 baseline | .214/.214/.214 | .284/.633/.392 | .321/.591/.416 |
+| Tight inference only | .078/.286/.123 | .110/.433/.176 | .148/.568/.235 |
+| V1 top-four vision | .167/.143/.154 | .225/.533/.317 | .277/.523/.362 |
+| V2 tight train | .250/.143/.182 | .161/.300/.209 | .234/.341/.278 |
+| V3 tight + top-four vision | .167/.143/.154 | .196/.367/.256 | .265/.409/.321 |
+
+No arm beat clean V0. Tight inference increased radar recall by one object but introduced excessive false positives. Training on tight views and adapting the top vision blocks reduced target recall. The observed bottleneck is not fixed by view scale or limited vision-LoRA capacity; target-domain radar supervision remains the next data-level variable. Full evidence: `/sfs/vlm_qwen/experiments/2026-12-03/24_cartosat_tight_top4/reports/FINAL_COMPARISON.md`.
