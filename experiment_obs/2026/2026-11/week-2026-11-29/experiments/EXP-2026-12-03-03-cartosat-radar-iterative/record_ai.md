@@ -27,3 +27,17 @@ The final factorial arm is queued after V2: tight+close training and inference p
 ## Launch state
 
 All code compiled and all shell wrappers passed syntax checks. The first detached wrapper attempt exposed a missing executable bit and exited before any work; execute permissions were corrected and all sessions were restarted. Current serial sessions are `cartosat_radar_full_tight` (active), `cartosat_top4_vision_queue`, `cartosat_tight_train_queue`, and `cartosat_tight_top4_queue` (waiting on completion markers). At the latest observation, the full tight-view builder had completed 2,253/2,872 images; the GPU was idle pending inference. Estimated end-to-end queue duration is roughly 8–10 hours, based on the earlier 1.8-hour training runtime plus dev/test inference for each of three new adapters. This is an estimate, not a completion claim.
+
+## 2026-12-04 reconciliation
+
+Two controlled arms completed:
+
+| Arm | Radar P/R/F1 | Missile P/R/F1 | Binary target P/R/F1 |
+|---|---:|---:|---:|
+| Clean V0 baseline | .214/.214/.214 | .284/.633/.392 | .321/.591/.416 |
+| Tight inference only | .078/.286/.123 | .110/.433/.176 | .148/.568/.235 |
+| V1 top-four vision | .167/.143/.154 | .225/.533/.317 | .277/.523/.362 |
+
+Neither intervention improved the baseline. Tight inference gained one radar TP but added 36 radar FP, and V1 vision LoRA lost one radar TP.
+
+V2 completed data generation (11,000 train rows, 982 dev rows) but stopped before training because `reports/` did not exist when the imported trainer wrote its loss-mask audit. The builder and a build-skipping resume wrapper were fixed; `cartosat_tight_train_resume` is active. V3 remains waiting on V2's completion marker. No V2/V3 metric is yet claimed.
