@@ -2,7 +2,7 @@
 
 Author: AI agent (Claude Code, Opus 5.5). Human companion: [record.md](record.md).
 
-Status: **running** (launched 7 December 2026, 19:18 IST). Task ID: RN-20261207-claude-onboarding.
+Status: **complete** (launched 7 December 2026, 19:18 IST; finished 22:05 IST). Task ID: RN-20261207-claude-onboarding.
 
 ## Request and design
 
@@ -53,9 +53,33 @@ Same 2,872 input JPEGs as experiment 20, same adapter and decoding. Only the GPU
 
 97.4 % of answers are identical (2,798/2,872); 74 changed, mostly military-support-vehicle (48) and smallvehicle (13), plus 1 radar and 1 missile. The radar change alone moves radar F1 from .214 to .154, which shows how noisy a 14-radar test is. Later arms are compared with the A100 run only. Source: `reports/OLD10_METRICS.md`.
 
-### Part 2 — v6 17-scene test
+### Part 2 — v6 17-scene test (completed 7 December 2026, 22:05 IST)
 
-Running (started about 20:05 IST).
+Fixed clean V0 (experiment 20 adapter), A100, greedy decoding, GT-box classification of all 5,292 scored v6 test objects (17 scenes). All 5,292 answers parsed. Accuracy .656; supported-class macro-F1 .465. This is the **baseline every new arm is compared with**.
+
+| Scope | Radar TP/FP/FN | Radar P/R/F1 | Missile TP/FP/FN | Missile P/R/F1 | Radar-or-missile TP/FP/FN | Radar-or-missile P/R/F1 |
+|---|---|---|---|---|---|---|
+| All 17 scenes (n=5,292; 22 radar, 51 missile) | 5/20/17 | .200/.227/.213 | 34/66/17 | .340/.667/.450 | 46/79/27 | .368/.630/.465 |
+| Old 10 scenes (n=2,868; 14 radar, 30 missile) | 2/10/12 | .167/.143/.154 | 19/34/11 | .358/.633/.458 | 26/39/18 | .400/.591/.477 |
+| New 7 scenes (n=2,424; 8 radar, 21 missile) | 3/10/5 | .231/.375/.286 | 15/32/6 | .319/.714/.441 | 20/40/9 | .333/.690/.449 |
+
+Radar-or-missile counts a target predicted as the other target class as correct, so its TP is not radar TP + missile TP.
+
+Other classes (all 17 scenes):
+
+| Class | Support | P | R | F1 |
+|---|---:|---:|---:|---:|
+| military-support-vehicle | 2,463 | .822 | .507 | .627 |
+| smallvehicle | 2,044 | .763 | .909 | .829 |
+| camo | 178 | .920 | .517 | .662 |
+| logistic | 304 | .230 | .408 | .295 |
+| tank | 182 | .376 | .505 | .431 |
+| arty | 6 | .000 | .000 | .000 (273 false arty) |
+| aerial | 42 | .957 | .524 | .677 |
+
+**The v6 old-10 subset is not exactly the old test.** v6 relabelled about 24 military-support-vehicle rows as camo (concealment = camo) and changed row counts in three scenes (268895131: 811→801, 268895141: 334→336, 268895151: 448→452). Neighbour gray boxes change with the labels. Radar and missile support is the same (14/30). Target false positives fall from 55 to 44, mostly military-support-vehicle (42→30). Compare arms on the v6 numbers above, not with experiment 20.
+
+Per-scene radar/missile table: `experiments/2026-12-07/25_v0_a100_v6_baseline/reports/V6TEST_METRICS.md`. Predictions: `eval/v6test_predictions.jsonl`.
 
 ## Disk cleanup done before this run (researcher-approved)
 
