@@ -42,7 +42,20 @@ This baseline is the comparison point for every later Cartosat arm.
 
 ## Results
 
-Pending. Reports will appear at `reports/OLD10_METRICS.md` and `reports/V6TEST_METRICS.md`; completion markers are `OLD10_COMPLETE` and `COMPLETE`.
+### Part 1 — GPU drift on the old 10 scenes (completed 7 December 2026, about 20:00 IST)
+
+Same 2,872 input JPEGs as experiment 20, same adapter and decoding. Only the GPU differs.
+
+| GPU | Radar TP/FP/FN | Radar P/R/F1 | Missile TP/FP/FN | Missile P/R/F1 | Radar-or-missile TP/FP/FN | Radar-or-missile P/R/F1 |
+|---|---|---|---|---|---|---|
+| L40S (experiment 20, saved predictions) | 3/11/11 | .214/.214/.214 | 19/48/11 | .284/.633/.392 | 26/55/18 | .321/.591/.416 |
+| A100 (this run) | 2/10/12 | .167/.143/.154 | 19/45/11 | .297/.633/.404 | 25/51/19 | .329/.568/.417 |
+
+97.4 % of answers are identical (2,798/2,872); 74 changed, mostly military-support-vehicle (48) and smallvehicle (13), plus 1 radar and 1 missile. The radar change alone moves radar F1 from .214 to .154, which shows how noisy a 14-radar test is. Later arms are compared with the A100 run only. Source: `reports/OLD10_METRICS.md`.
+
+### Part 2 — v6 17-scene test
+
+Running (started about 20:05 IST).
 
 ## Disk cleanup done before this run (researcher-approved)
 
