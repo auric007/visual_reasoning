@@ -28,6 +28,12 @@ The researcher asked to run the likelihood scoring on cartosat_v7: does D2's ext
 
 v7 build: 5,287 rows; class counts equal the v7 README (MSV 2,583, smallvehicle 2,044, logistic 304, camo 174, tank 83, aerial 42, missile 29, radar 22, arty 6). Every v7 row has a unique v6 twin by box coordinates. Close crops: 5,275 byte-identical, 12 different; context crops: 5,254 identical, 33 different. All differences are in the two scenes where v7 removed camo-net boxes (268895131: 28, 2691465111: 17), so only gray neighbour boxes changed. Source: `reports/CROP_CHECK_V6_V7.json`.
 
+## GPU change and recovery
+
+The container restarted at 15:31 IST on 8 December and came back on an **NVIDIA L4 (23 GB)** instead of the A100 80GB. Experiments 25 and 26 ran entirely on the A100 (all training records say A100; experiment 26 finished at 14:57 IST, before the restart). On the L4 only one 8B model fits: the parallel D1/D2 scorers failed with CUDA out-of-memory at load (logs kept as `logs/score_D1_oom_parallel_L4.log`, `score_D2_...`). V0 kept running; `run_rest.sh` (tmux `vlm_exp28_rest`) scores D1 and D2 one after the other, then runs the analysis. All three models are scored on the same L4, so they compare fairly with each other; comparisons with the A100 greedy numbers are approximate (bf16 numerics differ between GPUs). The 300-row greedy check above was also scored on the L4 against A100 greedy answers, which explains part of its 15 mismatches.
+
+Speed on the L4: about 1.13 s per box, about 1.65 h per model, so about 5 h in total.
+
 ## Results
 
 Pending.
