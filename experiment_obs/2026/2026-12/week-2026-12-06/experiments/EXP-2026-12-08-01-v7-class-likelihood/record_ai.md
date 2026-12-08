@@ -24,6 +24,10 @@ The researcher asked to run the likelihood scoring on cartosat_v7: does D2's ext
   - recall at V0's greedy precision;
   - TP at V0's number of predicted positives.
 
+## Crop check (passed)
+
+v7 build: 5,287 rows; class counts equal the v7 README (MSV 2,583, smallvehicle 2,044, logistic 304, camo 174, tank 83, aerial 42, missile 29, radar 22, arty 6). Every v7 row has a unique v6 twin by box coordinates. Close crops: 5,275 byte-identical, 12 different; context crops: 5,254 identical, 33 different. All differences are in the two scenes where v7 removed camo-net boxes (268895131: 28, 2691465111: 17), so only gray neighbour boxes changed. Source: `reports/CROP_CHECK_V6_V7.json`.
+
 ## Results
 
 Pending.
