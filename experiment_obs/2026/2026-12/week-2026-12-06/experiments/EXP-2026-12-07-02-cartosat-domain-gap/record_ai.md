@@ -2,7 +2,7 @@
 
 Author: AI agent (Claude Code, Opus 5.5). Human companion: [record.md](record.md).
 
-Status: **running** (queued 7 December 2026, about 20:20 IST). Task ID: RN-20261207-claude-onboarding.
+Status: **complete** (queued 7 December 2026, about 20:20 IST; finished 8 December 2026, 14:57 IST). Task ID: RN-20261207-claude-onboarding.
 
 ## Request and design
 
@@ -34,4 +34,50 @@ The researcher asked Claude to run D2 (UP42 examples degraded to look like Carto
 
 ## Results
 
-Pending.
+All arms: 1,375 steps from the untouched base, then dev (982 clean UP42 rows) and the v6 17-scene GT-box test, A100, greedy. Training speed on the shared A100: D2 14.8 s/step, D1 6.9, D3 5.3. Source: `experiments/2026-12-07/26_cartosat_domain_gap/reports/COMPARISON.md`.
+
+### v6 test, all 17 scenes (5,292 objects: 22 radar, 51 missile)
+
+| Model | Radar TP/FP/FN | Radar P/R/F1 | Missile TP/FP/FN | Missile P/R/F1 | Radar-or-missile TP/FP/FN | Radar-or-missile P/R/F1 |
+|---|---|---|---|---|---|---|
+| V0 (experiment 25) | 5/20/17 | .200/.227/.213 | 34/66/17 | .340/.667/.450 | 46/79/27 | .368/.630/.465 |
+| D1 V0 data + 9 Cartosat scenes | 8/23/14 | .258/.364/.302 | 33/84/18 | .282/.647/.393 | 45/103/28 | .304/.616/.407 |
+| D2 D1 + Cartosat-simulated UP42 | 11/44/11 | .200/.500/.286 | 36/159/15 | .185/.706/.293 | 54/196/19 | .216/.740/.334 |
+| D3 D2 with low-res UP42 only | 9/47/13 | .161/.409/.231 | 34/113/17 | .231/.667/.343 | 50/153/23 | .246/.685/.362 |
+
+Radar objects changed versus V0: D1 4 fixed / 1 broken; D2 6 / 0; D3 4 / 0.
+
+### Subsets (radar-or-missile P/R/F1)
+
+| Model | Old 10 (14 radar, 30 missile) | New 7 (8 radar, 21 missile) |
+|---|---|---|
+| V0 | .400/.591/.477 | .333/.690/.449 |
+| D1 | .321/.568/.410 | .286/.690/.404 |
+| D2 | .260/.773/.389 | .168/.690/.270 |
+| D3 | .333/.659/.443 | .181/.724/.290 |
+
+### Re-scored with cartosat_v7 test labels (estimate; v6 crops reused, 5 removed camo nets dropped; 22 radar, 29 missile)
+
+| Model | Radar P/R/F1 | Missile P/R/F1 | Radar-or-missile TP/FP/FN | Radar-or-missile P/R/F1 |
+|---|---|---|---|---|
+| V0 | .208/.227/.217 | .263/.897/.406 | 37/86/14 | .301/.725/.425 |
+| D1 | .267/.364/.308 | .224/.897/.359 | 38/108/13 | .260/.745/.386 |
+| D2 | .200/.500/.286 | .124/.828/.216 | 40/208/11 | .161/.784/.268 |
+| D3 | .164/.409/.234 | .178/.897/.297 | 39/162/12 | .194/.765/.310 |
+
+### Dev (982 clean UP42 rows, sanity check only)
+
+| Model | Accuracy | Radar F1 | Missile F1 |
+|---|---:|---:|---:|
+| D1 | .513 | .673 | .629 |
+| D2 | .506 | .684 | .620 |
+| D3 | .418 | .577 | .571 |
+
+### Reading
+
+- Real Cartosat targets (D1) give the best radar F1 (.302 vs .213) at a moderate precision cost.
+- The Cartosat simulation (D2) gives the highest radar recall (11/22, none of V0's lost) and target recall (.740), but target false positives rise from 79 to 196. This supports the "Cartosat look means not a target" shortcut hypothesis (removing the cue raises acceptance), but the model now over-accepts.
+- Dropping high-res UP42 (D3) does not help: fewer radar rows (635 unique), lower dev, lower radar than D2.
+- No arm beats V0 on radar-or-missile F1. With 22 radar objects, one object moves radar recall by 4.5 points.
+- All arms trained on v6 Cartosat labels; radar/missile training labels are identical in v7.
+- Predictions store only the greedy answer, no class probabilities, so a confidence-threshold trade-off needs a separate likelihood-scoring run.
