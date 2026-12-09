@@ -2,7 +2,7 @@
 
 Companion of [record.md](record.md). Author: Claude Code. Task ID: RN-20261207-claude-onboarding.
 
-Status: **running** (scoring launched 9 December 2026, 14:46 IST, NVIDIA V100 32 GB). Code: `experiments/2026-12-08/27_cartosat_detector_boxes/` (folder created 8 December, hence the path date).
+Status: **complete** (scoring 9 December 2026, 14:46–23:08 IST, NVIDIA V100 32 GB, float16; analysis re-run 10 December 02:45 IST after a bootstrap bug fix). Code: `experiments/2026-12-08/27_cartosat_detector_boxes/` (folder created 8 December, hence the path date).
 
 ## Request
 
@@ -80,10 +80,72 @@ float16 check: V0 on 300 GT boxes from experiment 28 (all 51 radar/missile + 249
 
 This is about the size of earlier GPU-to-GPU drift, so float16 is acceptable. All three models in this experiment use float16 on the same V100 and compare fairly with each other; comparisons with experiment 28 (bf16, L4) are approximate.
 
-## Step 3 — VLM scoring (running)
+## Step 3 — VLM scoring (complete)
 
 `run_e2e.sh` (tmux `vlm_exp27_e2e`) scores V0 → D2 → D1 one after the other (about 3 h each), runs `scripts/analyze_e2e.py` after each model and writes `COMPLETE`. Report: `reports/E2E.md`.
 
 End-to-end scoring: every kept box plus every missed GT target; a box is a true positive if it is matched (IoU ≥ 0.3, one-to-one) to a GT object of the target class; recall is over all 22 radar / 29 missile. Per model: greedy-equivalent P/R/F1, AP with a paired bootstrap versus V0, best-F1 threshold (test-selected), recall at V0's greedy precision, what the false positives are, and radar-or-missile at IoU ≥ 0.5.
 
-Results: pending.
+Speed: V0 1.01, D2 0.99, D1 0.95 s per box.
+
+**Analysis bug fixed (10 December):** the first `analyze_e2e.py` run wrote V0 only, then crashed on D1/D2 because the bootstrap units for single-class targets left out the other class's missed objects (index out of range). Every target now carries one unit per missed GT object of either class (non-target units have no effect on that target's AP). The report was regenerated; V0 numbers are unchanged.
+
+## Results
+
+17 test scenes; 10,141 detector boxes outside Delete; recall over all 22 radar / 29 missile (detector misses count as misses). TP = box matched one-to-one at IoU ≥ 0.3 to GT of that class. Score = exact class probability; radar-or-missile = p(radar)+p(missile). Best-F1 thresholds are chosen on this test (optimistic). NVIDIA V100, float16. Source: `experiments/2026-12-08/27_cartosat_detector_boxes/reports/E2E.md`.
+
+**Radar** (detector reaches 17/22)
+
+| Model | Greedy TP/FP/FN | Greedy P/R/F1 | AP | AP − V0 [95% CI] | Best-F1 threshold: P/R/F1 (TP/FP) | Recall at V0 greedy precision |
+|---|---|---|---:|---|---|---|
+| V0 | 4/112/18 | .034/.182/.058 | .029 | — | t=.875: .143/.091/.111 (2/12) | .227 |
+| D1 | 5/109/17 | .044/.227/.074 | .033 | +.004 [−.019, +.024] | t=.582: .103/.182/.131 (4/35) | .318 |
+| D2 | 8/209/14 | .037/.364/.067 | .038 | +.009 [−.031, +.042] | t=.565: .093/.364/.148 (8/78) | .455 |
+
+**Missile** (detector reaches 25/29)
+
+| Model | Greedy TP/FP/FN | Greedy P/R/F1 | AP | AP − V0 [95% CI] | Best-F1 threshold: P/R/F1 (TP/FP) | Recall at V0 greedy precision |
+|---|---|---|---:|---|---|---|
+| V0 | 23/178/6 | .114/.793/.200 | .373 | — | t=.912: .467/.483/.475 (14/16) | .862 |
+| D1 | 24/174/5 | .121/.828/.211 | .367 | −.006 [−.106, +.086] | t=.743: .435/.690/.533 (20/26) | .828 |
+| D2 | 22/333/7 | .062/.759/.115 | .430 | +.057 [−.061, +.182] | t=.784: .667/.483/.560 (14/7) | .793 |
+
+**Radar-or-missile** (detector reaches 42/51)
+
+| Model | Greedy TP/FP/FN | Greedy P/R/F1 | AP | AP − V0 [95% CI] | Best-F1 threshold: P/R/F1 (TP/FP) | Recall at V0 greedy precision |
+|---|---|---|---:|---|---|---|
+| V0 | 34/283/17 | .107/.667/.185 | .253 | — | t=.888: .359/.549/.434 (28/50) | .706 |
+| D1 | 34/278/17 | .109/.667/.187 | .256 | +.003 [−.065, +.082] | t=.874: .368/.490/.420 (25/43) | .667 |
+| D2 | 35/537/16 | .061/.686/.112 | .228 | −.025 [−.097, +.046] | t=.812: .284/.608/.388 (31/78) | .706 |
+
+**What the greedy radar-or-missile false positives are**
+
+| Model | Background (no GT at IoU ≥ 0.3) | military-support-vehicle | logistic | smallvehicle | camo | Radar↔missile swaps |
+|---|---:|---:|---:|---:|---:|---:|
+| V0 | 210 | 63 | 3 | 1 | 6 | 7 |
+| D1 | 189 | 80 | 2 | 0 | 7 | 5 |
+| D2 | 383 | 143 | 5 | 0 | 6 | 5 |
+
+**Radar-or-missile at IoU ≥ 0.5** (detector reaches 37/51)
+
+| Model | Greedy TP/FP/FN | Greedy P/R/F1 | AP | Best-F1 P/R/F1 |
+|---|---|---|---:|---|
+| V0 | 29/288/22 | .091/.569/.158 | .179 | .308/.471/.372 |
+| D1 | 29/283/22 | .093/.569/.160 | .184 | .339/.373/.355 |
+| D2 | 30/542/21 | .052/.588/.096 | .164 | .275/.490/.352 |
+
+**Radar-or-missile precision at fixed recall** (precision (TP/FP) at the first threshold reaching that recall)
+
+| Model | R ≥ .40 | R ≥ .50 | R ≥ .60 | R ≥ .70 | R ≥ .80 |
+|---|---:|---:|---:|---:|---:|
+| V0 | .344 (21/40) | .351 (26/48) | .187 (31/135) | .127 (36/247) | .010 (41/3979) |
+| D1 | .375 (21/35) | .325 (26/54) | .304 (31/71) | .062 (36/549) | .010 (41/3933) |
+| D2 | .344 (21/40) | .295 (26/62) | .284 (31/78) | .134 (36/232) | .009 (41/4416) |
+
+## Reading
+
+- **Radar is not usable end to end.** AP .03–.04 for all models; even at the best test-chosen threshold radar F1 is at most .15. On GT boxes (experiment 28) radar AP was .17–.19, so detector boxes cost most of what little radar ranking there was.
+- **Missile works partly.** AP .37–.43; a confidence threshold lifts missile F1 from about .20 (greedy) to .48–.56 (test-selected).
+- **Greedy answers are far too permissive end to end:** 283–537 target false positives against 51 real targets. A threshold on p(radar)+p(missile) is essential (F1 .185 → .434 for V0, test-selected).
+- **No model differs from V0 significantly** (every AP interval includes 0). D2 again trades many more false positives for a little more radar recall.
+- **About three quarters of the false positives are detector boxes on nothing labelled** (V0 210/283, D1 189/278, D2 383/537); military-support vehicles are most of the rest. No model has trained on this detector's Cartosat false alarms, which makes detector-negative training (D4, proposed 9 December) the justified next experiment. The 9 train scenes give 2,636 such boxes plus 1,131 detector-boxed military-support vehicles.
