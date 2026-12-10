@@ -2,7 +2,7 @@
 
 Companion of [record.md](record.md). Author: Claude Code. Task ID: RN-20261207-claude-onboarding.
 
-Status: **queued** (data built 10 December 2026, about 03:30 IST; the GPU job waits for the stage2 YOLO training to exit). Code: `experiments/2026-12-10/29_cartosat_detector_negatives/`. Queue: `experiments/2026-12-10/run_queue_29_30.sh`, tmux `vlm_queue_29_30`, log `queue_29_30.log`.
+Status: **complete** (training 11:37–17:41 IST and end-to-end scoring finished 20:31 IST on 10 December 2026, V100 float16; UP42 re-rank row 20:59 IST). Data built about 03:30 IST. Code: `experiments/2026-12-10/29_cartosat_detector_negatives/`. Queue: `experiments/2026-12-10/run_queue_29_30.sh`, tmux `vlm_queue_29_30`, log `queue_29_30.log`.
 
 ## Request
 
@@ -35,3 +35,37 @@ Unchanged V0 recipe (fresh Qwen3-VL-8B base, text+merger LoRA r8/alpha16, frozen
 - No dev-set greedy evaluation: greedy generation in bfloat16 is impractical on the V100.
 
 Results: pending.
+
+## Result (10 December 2026, 20:31 IST)
+
+End to end on the experiment 27 detector boxes: 10,141 boxes, 17 cartosat_v7 test scenes, V100 float16, same boxes and GPU for all four models. Greedy = token-tree simulation of greedy decoding. Best-F1 thresholds are chosen on this test, so they are optimistic. Source: `experiments/2026-12-10/29_cartosat_detector_negatives/reports/E2E_D4.md`.
+
+| Target | Model | Greedy TP/FP/FN | Greedy P/R/F1 | AP | AP − V0 [95% CI] | Best-F1 P/R/F1 |
+|---|---|---|---|---:|---|---|
+| Radar | V0 | 4/112/18 | .034/.182/.058 | .029 | — | .143/.091/.111 |
+| Radar | D1 | 5/109/17 | .044/.227/.074 | .033 | +.004 [−.019, +.024] | .103/.182/.131 |
+| Radar | D2 | 8/209/14 | .037/.364/.067 | .038 | +.009 [−.031, +.042] | .093/.364/.148 |
+| Radar | **D4** | 3/63/19 | .045/.136/.068 | .031 | +.002 [−.034, +.022] | .076/.227/.114 |
+| Missile | V0 | 23/178/6 | .114/.793/.200 | .373 | — | .467/.483/.475 |
+| Missile | D1 | 24/174/5 | .121/.828/.211 | .367 | −.006 [−.106, +.086] | .435/.690/.533 |
+| Missile | D2 | 22/333/7 | .062/.759/.115 | .430 | +.057 [−.061, +.182] | .667/.483/.560 |
+| Missile | **D4** | 23/96/6 | .193/.793/.311 | .323 | −.050 [−.153, +.037] | .338/.759/.468 |
+| Radar-or-missile | V0 | 34/283/17 | .107/.667/.185 | .253 | — | .359/.549/.434 |
+| Radar-or-missile | D1 | 34/278/17 | .109/.667/.187 | .256 | +.003 [−.065, +.082] | .368/.490/.420 |
+| Radar-or-missile | D2 | 35/537/16 | .061/.686/.112 | .228 | −.025 [−.097, +.046] | .284/.608/.388 |
+| Radar-or-missile | **D4** | 33/152/18 | .178/.647/.280 | .264 | +.011 [−.064, +.094] | .375/.412/.393 |
+
+Greedy radar-or-missile false positives by what the box really is:
+
+| Model | Background | Military-support vehicle | Logistic | Camo | Radar↔missile swaps |
+|---|---:|---:|---:|---:|---:|
+| V0 | 210 | 63 | 3 | 6 | 7 |
+| D1 | 189 | 80 | 2 | 7 | 5 |
+| D2 | 383 | 143 | 5 | 6 | 5 |
+| D4 | 100 | 47 | 1 | 4 | 7 |
+
+Reading:
+- D4 does what it was built for. It roughly halves the false alarms at the normal answer (V0 283 → 152, D1 278 → 152): background 210 → 100, military-support vehicles 63 → 47. Missile recall stays the same (23/29), so missile greedy F1 rises from .20 to .31 and radar-or-missile greedy F1 from .185 to .280, the best of the four models.
+- Radar does not improve: 3/22 found at the normal answer (V0 4, D2 8). Radar AP stays at about .03.
+- Ranking quality (AP) is unchanged: every CI includes zero, and missile AP is slightly lower (.323). D4 mainly moves the operating point: it says "radar" or "missile" less often, with fewer false alarms at the same recall.
+- UP42 re-ranking with D4 (experiment 30): radar α = 0 again (no change); missile +.006 AP.
