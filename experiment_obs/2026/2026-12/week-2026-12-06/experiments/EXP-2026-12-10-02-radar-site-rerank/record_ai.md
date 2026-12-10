@@ -2,7 +2,7 @@
 
 Companion of [record.md](record.md). Author: Claude Code. Task ID: RN-20261207-claude-onboarding.
 
-Status: **queued** (tuning crops built 10 December 2026, about 03:10 IST; scoring waits for the GPU). Code: `experiments/2026-12-10/30_radar_site_rerank/`. Queue shared with EXP-2026-12-10-01.
+Status: **complete for V0, D1, D2** (UP42 scoring 10:17–11:35 IST on 10 December, V100 float16, about 0.91 s per box; analysis 14:45 IST). D4 is added automatically when its scores exist. Code: `experiments/2026-12-10/30_radar_site_rerank/`. Queue shared with EXP-2026-12-10-01.
 
 ## Idea
 
@@ -36,4 +36,30 @@ Counts: radar 85, missile 97, non-target 1,474. The signal is real but moderate.
 
 Caveat: on UP42 the candidates are GT boxes (neighbours are real objects); on Cartosat they are detector boxes whose neighbours include false alarms.
 
-Results: pending.
+## Results (V0, D1, D2)
+
+The queue's first analysis run crashed (`rerank.py` called `average_precision` from the wrong module); fixed and re-run on CPU. Source: `experiments/2026-12-10/30_radar_site_rerank/reports/RERANK.md` and `.json` (full grid).
+
+**Radar**
+
+| Model | Chosen on UP42 (R, α, partner) | UP42 AP plain → re-ranked | Cartosat end-to-end AP plain → re-ranked | Change [95% CI] |
+|---|---|---|---|---|
+| V0 | α = 0 (no re-ranking) | .537 → .537 | .029 → .029 | 0 |
+| D1 | α = 0 (no re-ranking) | .531 → .531 | .033 → .033 | 0 |
+| D2 | α = 0 (no re-ranking) | .482 → .482 | .038 → .038 | 0 |
+
+Every context setting lowers radar AP on UP42. The best one (R 800 m, α .25, either target) is .009 below plain for each model; strong weights drop it to .14–.19.
+
+**Missile**
+
+| Model | Chosen on UP42 (R, α, partner) | UP42 AP plain → re-ranked | Cartosat end-to-end AP plain → re-ranked | Change [95% CI] |
+|---|---|---|---|---|
+| V0 | R 200 m, α .5, either | .486 → .490 | .373 → .381 | +.008 [.000, +.018] |
+| D1 | R 800 m, α 2, either | .490 → .497 | .367 → .366 | −.001 [−.021, +.018] |
+| D2 | R 800 m, α 2, either | .475 → .485 | .430 → .426 | −.005 [−.046, +.032] |
+
+## Reading
+
+- **Negative result.** Re-ranking by neighbours does not help radar at all and moves missile by less than .01 AP. The label prior is real (56 % of radars have a missile within 200 m versus 21 % of other objects), but the VLM's own scores already carry it: the context crop (pad 500 px, about 150 m on UP42 low-res and on Cartosat) already shows the site.
+- **The gap is elsewhere.** The same models reach radar AP about .5 on clean low-resolution UP42 GT boxes but .03 end to end on Cartosat. Resolution is similar (0.58–0.80 m versus 0.60 m), so the remaining causes are the Cartosat image domain and detector boxes with false alarms, not missing site reasoning.
+- Not pursued further.
