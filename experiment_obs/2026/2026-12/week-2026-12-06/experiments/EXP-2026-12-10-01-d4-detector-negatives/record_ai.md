@@ -69,3 +69,80 @@ Reading:
 - Radar does not improve: 3/22 found at the normal answer (V0 4, D2 8). Radar AP stays at about .03.
 - Ranking quality (AP) is unchanged: every CI includes zero, and missile AP is slightly lower (.323). D4 mainly moves the operating point: it says "radar" or "missile" less often, with fewer false alarms at the same recall.
 - UP42 re-ranking with D4 (experiment 30): radar α = 0 again (no change); missile +.006 AP.
+
+## Why D4 cut false alarms, and why radar fails in every model (11 December 2026, about 03:50 IST)
+
+Offline analysis of saved scores; no new inference. Sources: experiment 27/29 end-to-end scores (10,141 detector boxes, V100 fp16), experiment 28 GT-box scores (5,287 objects, L4 bf16; D4 never scored there), experiment 31 jitter scores (V100 fp16), the D1/D4 training corpora, `cartosat_v7/test/labels_detailed` and `objects_in_poc_train_sites.tsv`. Scripts: scratchpad `why_d4.py`, `radar_deep.py`, `train_radar.py`.
+
+### What reduced D4's false alarms
+
+The change is D4 = D1 + 600 Cartosat detector false alarms labelled background + 300 detector-boxed military-support vehicles (9 Cartosat train scenes). D4 learned to answer "background" on Cartosat detector crops:
+
+| Model | Boxes answered "background" (of 10,141) | Empty boxes (5,912) answered background | True MSV (2,187) answered background | Radar/missile false alarms |
+|---|---:|---:|---:|---:|
+| V0 | 170 | — | — | 283 |
+| D1 | 178 | — | — | 278 |
+| D2 | 28 | — | — | 537 |
+| D4 | 5,945 | 3,848 | 800 | 152 |
+
+- Of D1's 283 radar/missile false alarms, D4 answers 120 background, 78 missile, 50 radar, 16 military-support vehicle; 128 of D4's 159 are boxes D1 also got wrong.
+- Mean p(radar)+p(missile) on empty boxes drops from .048 (D1) to .022 (D4), but on true radars it also drops from .528 to .447.
+- The cost lands on real objects: 800 true military-support vehicles, 4 of 17 detected radars and 2 of 25 missiles become "background" end to end. D4 says background even for true radars on clean GT boxes (5/22 exact, 63/220 detector-like jitters); V0, D1 and D2 never answer background for any radar or missile crop.
+- Likely reason (visual, 24 random crops of the 600 training false alarms): about 8–10 of 24 show a compact vehicle-sized object (parked rows, vehicle on a road, objects beside buildings), which is probably unlabelled rather than empty. "Background" here means "not annotated", so D4 learned that some compact Cartosat objects are background. Unconfirmed: needs annotation review.
+
+### Why radar does not work (V0 → D4)
+
+**The 22 test radars split into two groups.**
+
+| Group | Radars | Found by any model (GT box, greedy) | p(radar) on GT box |
+|---|---:|---|---|
+| At a site that also appears in UP42 training scenes (`objects_in_poc_train_sites.tsv`) | 15 | 5 (V0) to 11 (D2) | spread .02–.94 |
+| Not at a training site (41906 ×5, 2691465111 line 11, 269146521 line 267) | 7 | 0 in every model | ≤ .04 in every model |
+
+Per radar (GT-box answer and p(radar); V0/D1/D2 L4, D4 V100; end-to-end answers V0 D1 D2 D4; "-" = not detected):
+
+| Scene, line | Type | Long × short (m) | Training site | V0 | D1 | D2 | D4 | End to end |
+|---|---|---|---|---|---|---|---|---|
+| 2691465111, 11 | RadarSystem | 9.7 × 3.8 | no | MSV .03 | MSV .03 | tank .02 | logistic .01 | MSV MSV tank logistic |
+| 2691465111, 16 | RadarSystem | 10.9 × 6.0 | yes | logistic .08 | camo .08 | camo .10 | background .01 | MSV MSV logistic background |
+| 2691465141, 16 | RadarSystem | 19.3 × 10.9 | yes | radar .38 | camo .46 | radar .61 | radar .50 | radar camo camo camo |
+| 41906, 8 | RadarSystem | 9.8 × 5.2 | no | MSV .00 | MSV .01 | tank .01 | background .00 | - |
+| 41906, 9 | RadarSystem | 5.1 × 4.0 | no | MSV .00 | smallvehicle .00 | logistic .01 | background .00 | - |
+| 41906, 16 | RadarSystem | 10.9 × 5.6 | no | MSV .00 | MSV .04 | tank .01 | arty .00 | - |
+| 41906, 17 | RadarSystem | 8.6 × 4.2 | no | MSV .00 | MSV .00 | tank .01 | MSV .00 | MSV MSV tank background |
+| 41906, 18 | FalcoPlus | 7.0 × 3.1 | no | MSV .00 | MSV .00 | MSV .01 | background .00 | MSV MSV tank background |
+| 45RYM…702, 206 | RadarSystem | 19.3 × 7.2 | yes | radar .64 | radar .62 | radar .83 | missile .23 | missile missile radar missile |
+| 45RYM…702, 207 | RadarSystem | 15.2 × 14.4 | yes | arty .12 | camo .15 | radar .53 | background .31 | radar radar radar radar |
+| 268895111, 121 | HT233 | 22.2 × 7.3 | yes | missile .40 | radar .59 | radar .64 | missile .10 | radar radar radar missile |
+| 268895111, 129 | Type305A | 10.7 × 4.3 | yes | missile .21 | missile .16 | missile .24 | missile .16 | missile ×4 |
+| 268895131, 1184 | HT233 | 15.2 × 3.9 | yes | missile .02 | missile .01 | missile .03 | missile .02 | missile ×4 |
+| 268895131, 1187 | Type780 | 14.2 × 4.3 | yes | MSV .21 | radar .23 | radar .53 | radar .43 | MSV logistic radar radar |
+| 268895141, 177 | LX15 | 14.3 × 7.1 | yes | missile .25 | radar .43 | radar .51 | missile .18 | MSV ×4 |
+| 268895141, 226 | H200 | 11.5 × 7.3 | yes | radar .72 | radar .40 | radar .72 | camo .12 | missile ×4 |
+| 268895141, 307 | JY27WideMat | 25.6 × 14.9 | yes | radar .55 | camo .43 | radar .58 | radar .59 | - |
+| 269146521, 267 | RadarSystem | 12.9 × 6.4 | no | arty .01 | tank .02 | arty .01 | tank .02 | - |
+| 269146521, 317 | RadarSystem | 12.0 × 5.0 | yes | radar .86 | radar .92 | radar .94 | radar .82 | radar ×4 |
+| 269146521, 337 | HT233 | 20.5 × 7.5 | yes | radar .83 | radar .92 | radar .88 | radar .84 | missile radar radar missile |
+| 269146571, 388 | H200 | 6.2 × 3.1 | yes | missile .12 | missile .27 | smallvehicle .06 | radar .28 | missile missile radar background |
+| 269146571, 393 | Type780 | 13.6 × 4.9 | yes | missile .32 | radar .54 | radar .68 | radar .29 | MSV radar radar missile |
+
+**What it is not:**
+- not size: the training radars have long side q10/50/90 8.1/13.4/20.3 m, the same range as the test radars (5–26 m, median about 12);
+- not missing types: the test types are all in training (RadarSystem 278 objects, HT233 62, H200 48, LX15 38, Type780 23, JY27WideMat 9);
+- not class weight: radar fills 1,000 of 11,000 epoch slots.
+
+**What it is:**
+- **Resolution and sensor.** Training radars are 979 unique UP42 objects (561 high-resolution 0.3 m rows, 415 low-resolution) and only 3 Cartosat radars. In UP42 crops the antenna array, its shadow, the plinth and circular pads are visible. At Cartosat 0.6 m most radars are a dark rectangle the size of a truck.
+  - Truck-mounted types (HT233, H200, LX15, Type305A) go to missile or military-support vehicle.
+  - The never-found 41906 radars are small dark blobs next to trees.
+- **Even at the same site the UP42 training does not transfer.** 15 test radars sit at sites the model has seen in UP42 imagery (other dates), and still only 5–11 are found on GT boxes.
+- **Bimodal ranking on GT boxes.** Non-radar objects scoring above each true radar, D2: 1, 4, 5, 10, 10, 12, 15, 20, 20, 20, 23 | 72, 178, 313, 608, 1,055, 1,208, 1,620, 1,682, 1,790, 2,057, 2,099. About half the radars are recognisable and ranked near the top; the other half look like ordinary vehicles, and no threshold reaches them without thousands of false alarms. V0 and D1 show the same pattern.
+- **Detector boxes bury even the good half.** About 90 % of end-to-end radar false alarms are boxes on nothing (V0 98/112, D2 177/208, D4 59/63). Even the best detected radar has 7–20 empty-ground boxes scoring higher, so radar AP falls from about .17–.19 (GT boxes) to about .03.
+  - The top D2 radar false alarms are dark structures on rooftops, rooftop equipment, poles and their shadows, and dark objects beside buildings. 14 of the top 40 come from radar-site scene 269146521.
+  - These are the same "dark object on a platform or roof" cues the found radars have (317 and 337 sit on rooftops), so the cue that finds radars also produces the false alarms.
+- **D4 specifically:** it also pushes some radars to "background", for the reason in the previous section.
+
+**Implications (not started):**
+- the radar ceiling on this test is about 15/22 for any VLM trained this way;
+- the levers are Cartosat-resolution radar examples (real ones are scarce; simulated D2-style resolution helps a little: GT-box radar 11/22, the best), rooftop and site-structure negatives, and reviewing the 600 D4 background crops for unlabelled objects;
+- D5 (running) addresses only the box and neighbour effect from experiment 31, not these.

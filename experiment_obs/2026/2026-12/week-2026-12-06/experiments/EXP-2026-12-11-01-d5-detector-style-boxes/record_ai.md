@@ -1,6 +1,6 @@
 # EXP-2026-12-11-01 — D5: train with detector-style boxes
 
-Author: Claude Code (AI). Human companion: `record.md` (empty slot). Status: **running** (launched 11 December 2026, 02:49 IST; V100 float16). Code: `experiments/2026-12-11/32_detector_style_boxes/`, tmux `vlm_exp32_d5`, log `logs/run.log`; read `COMPLETE`, `reports/E2E_D5.md` and `jitter/reports/JITTER.md`.
+Author: Claude Code (AI). Human companion: `record.md` (empty slot). Status: **complete** (launched 11 December 2026, 02:49 IST; failed at step about 278 on two 0-byte crops, fixed and resumed from checkpoint 250 at 22:37 IST; training done 03:35 IST and scoring done 06:42 IST on 12 December; V100 float16; final train loss .103). Code: `experiments/2026-12-11/32_detector_style_boxes/`, tmux `vlm_exp32_d5`, log `logs/run.log`; read `COMPLETE`, `reports/E2E_D5.md` and `jitter/reports/JITTER.md`.
 
 ## Request
 
@@ -42,3 +42,35 @@ Experiment 31 found that on the 17 detected radars the real detector crops lose 
   - the real-crop count is no longer below the random-jitter range;
   - missile and the false-alarm reduction of D4 are kept.
 - **Expected timing:** build about 1 h, training about 6 h, scoring about 3.2 h; complete around 13:00 IST on 11 December.
+
+## Result (12 December 2026, 06:42 IST)
+
+End to end on the 10,141 experiment 27 detector boxes (17 cartosat_v7 test scenes), V100 float16, the same boxes and GPU for all models. Best-F1 thresholds are chosen on this test (optimistic). Sources: `experiments/2026-12-11/32_detector_style_boxes/reports/E2E_D5.md` and `jitter/reports/JITTER.md`.
+
+| Target | Model | Greedy TP/FP/FN | Greedy P/R/F1 | AP | AP − V0 [95% CI] | Best-F1 P/R/F1 |
+|---|---|---|---|---:|---|---|
+| Radar | V0 | 4/112/18 | .034/.182/.058 | .029 | — | .143/.091/.111 |
+| Radar | D2 | 8/209/14 | .037/.364/.067 | .038 | +.009 [−.031, +.042] | .093/.364/.148 |
+| Radar | D4 | 3/63/19 | .045/.136/.068 | .031 | +.002 [−.034, +.022] | .076/.227/.114 |
+| Radar | **D5** | 2/53/20 | .036/.091/.052 | .036 | +.006 [−.036, +.040] | .082/.318/.131 |
+| Missile | V0 | 23/178/6 | .114/.793/.200 | .373 | — | .467/.483/.475 |
+| Missile | D4 | 23/96/6 | .193/.793/.311 | .323 | −.050 [−.153, +.037] | .338/.759/.468 |
+| Missile | **D5** | 25/101/4 | .198/.862/.323 | .337 | −.036 [−.147, +.060] | .333/.759/.463 |
+| Radar-or-missile | V0 | 34/283/17 | .107/.667/.185 | .253 | — | .359/.549/.434 |
+| Radar-or-missile | D4 | 33/152/18 | .178/.647/.280 | .264 | +.011 [−.064, +.094] | .375/.412/.393 |
+| Radar-or-missile | **D5** | 35/146/16 | .193/.686/.302 | .280 | +.027 [−.047, +.111] | .337/.588/.429 |
+
+Radar-or-missile greedy false positives for D5: background 93, military-support vehicle 46, logistic 1, camo 6, radar↔missile swaps 8 (D4: 100 / 47 / 1 / 4 / 7).
+
+Experiment 31 jitter test with D5:
+- render check 47/51 (other models 50–51);
+- radar: GT box 3/22, GT box with detector neighbours 5/22, detector-like jitter 4.2 (range 3–6), real crop 2/17 detected;
+- missile: GT box 27/29, real crop 25/25 detected.
+
+End to end, D5 answers "background" on 5,130 boxes (D4 5,945). Its 17 detected radars are called missile 8, military-support vehicle 3, background 3, radar 2, camo 1.
+
+### Reading
+
+- **D5 gives the best radar-or-missile numbers of all models:** greedy F1 .302 and AP .280. It finds all 25 detected missiles at about D4's false-alarm level. No AP difference from V0 is significant.
+- **Radar did not improve; it got worse:** GT box 7 (D4) → 3, end to end 3 → 2. The detected radars now go mostly to missile. The real detector crop is still below the random-jitter mean (2 vs about 4 on 22 objects).
+- **So the detector-style render did not fix radar.** That fits the radar diagnosis (resolution and site cues, not box style). The gain is in missile and in false alarms.
