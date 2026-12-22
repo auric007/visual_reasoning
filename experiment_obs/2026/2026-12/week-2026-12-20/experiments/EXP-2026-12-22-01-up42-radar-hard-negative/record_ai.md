@@ -44,3 +44,11 @@ Running preflight only. Preserve all existing jobs and source data. Do not open 
 - `train_arm.py`, `score_candidates.py`, and `analyze_dev.py` pass syntax checks. A synthetic PR test initially used an incorrect expected FP count; after correcting the test expectation, AP=5/6 and best F1=.8 matched hand calculation. No model result exists.
 
 The first complete build took only a few minutes on the available CPU, but repeated quality corrections mean the ETA remains unmeasured for later stages. The five-step GPU smoke test still gates full training.
+
+## Smoke test and detector launch — 17:02 IST
+
+All 20 Arm A contact sheets (1,000 backgrounds) were inspected. Five ambiguous rows were replaced across two review rounds; final replacements were inspected and accepted. `reports/ARM_A_VISUAL_REVIEW.json` is PASS and records that this is AI visual review, not expert annotation-completeness proof.
+
+The five-step V100 smoke test completed successfully with finite train loss 3.8670 and 18.28 GiB peak allocated memory. Median optimizer-step time was **15.088 seconds**, implying **about 5.24 hours per 1,250-step arm** before save/evaluation overhead. At 17:02 IST the validated Stage2 HYBRID detector job was launched in tmux `vlm_exp35_detector` on all 359 Train scenes, writing only to `/tmp/opencode/up42_radar_hn1/detector_train359` and `logs/detector_train359.log`. The process was observed running. Its 845 MB frozen weights archive was unpacked to scratch; no source config/weight/dataset file was changed.
+
+Candidate-generator exploration found no complete saved Train candidate cache. The validated package estimates about 5–6 hours on L40S; V100 time is unmeasured. Detector weights are Train359-exposed, so development candidate metrics are diagnostics, not unseen-detector generalization. Current full-pipeline planning range: detector 5–6h, Arm A+B training about 10.5h, candidate corpus/evaluation about 1–3h, and optional final all-Train training plus Test115 about 6–8h. Therefore development completion is roughly **17–20h**, and a successful final-test pipeline roughly **23–28h**, subject to measured detector speed and review gates.
