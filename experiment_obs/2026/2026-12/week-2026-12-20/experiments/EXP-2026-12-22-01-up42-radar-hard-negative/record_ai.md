@@ -56,3 +56,16 @@ Candidate-generator exploration found no complete saved Train candidate cache. T
 ## Train↔Test footprint overlap audit — 17:20 IST
 
 The fit/development split guarantees no footprint leakage inside Train, but it does not govern the official Train/Test partition. A direct audit of native raster bounds (EPSG:4326) found **24 intersecting Train↔Test scene pairs**, covering 21 Train and 21 Test scenes. Those overlapping Test footprints contain **32 of 275 Test radar objects (11.6%)**. This is a property of the official UP42 split (same sites, different acquisition dates), not of the new split, and it was not previously documented in this experiment. Consequence: final Test115 radar numbers must not be described as fully unseen-site generalization. No data or split was changed; Test labels remain unread for model selection.
+
+## SPA mapping and context-first framing — 17:40 IST
+
+Two recipe changes were applied on user instruction before training started.
+
+1. **SPA now maps to tank**, not other. Builder mapping is `RAW_OVERRIDES = {"spa": "tank"}`; config records it. Fit pools after Delete exclusion: tank 1,777 unique, other 501 unique. `other` now needs about 2x geometry repetition to fill 1,000 rows, which is a diversity cost recorded here. The pre-registered fit/dev scene split was not re-selected.
+2. **Context-first framing.** Close view padding 150→260 native px with cap 512→448; context padding 500→900 with cap 1024. The wider view covers about 1.8x more ground linearly at unchanged token budget. Prompt wording changed to "closer crop ... wider view ... surroundings and neighbouring objects" in both the builder and `score_candidates.py`.
+
+Arm A was rebuilt in `delete_masked_v3_context` (10,000 rows, 1,000/class, 8,000 shared + 1,000 other + 1,000 background). Background polygons were reused unchanged from the fully reviewed v2 build; only crops were re-rendered. Recheck under the new framing covered 200 sheet thumbnails and 8 full-resolution crops; two backgrounds were replaced (one straddled black nodata, one sat on an ambiguous bright structure). Preflight passed: 10 classes exact, largest pair 1,311 tokens, new manifest SHA-256 `42586208b86148df865ef0b78b8e7c75384f3201e2f83a5636bc18d96745e6cc`.
+
+Detector progress at this point: 74/359 Train scenes, roughly 0.5 min/scene, implying about **3.1 h** total rather than the 5–6 h L40S estimate.
+
+Test115 candidate boxes: the released HYBRID set covers all 116 Test scenes (18,594 raw / 9,418 deployed boxes). These are Stage2 HYBRID predictions, **not** class-agnostic Stage1 spotter boxes; Stage1 n0005 boxes exist only for the historical clean67 cohort.
