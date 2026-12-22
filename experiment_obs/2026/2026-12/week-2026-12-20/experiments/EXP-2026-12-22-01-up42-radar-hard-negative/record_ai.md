@@ -69,3 +69,18 @@ Arm A was rebuilt in `delete_masked_v3_context` (10,000 rows, 1,000/class, 8,000
 Detector progress at this point: 74/359 Train scenes, roughly 0.5 min/scene, implying about **3.1 h** total rather than the 5–6 h L40S estimate.
 
 Test115 candidate boxes: the released HYBRID set covers all 116 Test scenes (18,594 raw / 9,418 deployed boxes). These are Stage2 HYBRID predictions, **not** class-agnostic Stage1 spotter boxes; Stage1 n0005 boxes exist only for the historical clean67 cohort.
+
+## Autonomous queue — 19:38 IST
+
+The pipeline is now queued sequentially in tmux `vlm_exp35_queue` (`run_queue.sh`, log `logs/queue.log`). Stages, each skipped when its completion marker exists:
+
+1. Wait for detector process; require 359/359 `pred_all_c05` files.
+2. `build_arm_b.py`: shared 8,000 positives plus 1,000 other-class rows (detector-hit objects prioritised) and 1,000 mined detector FP boxes with zero GT-polygon intersection and no Delete overlap; renders v3 crops and 20 review sheets. Selftested on the 60 fit scenes available at the time: 2,665 FP candidates after geometry+nodata screens.
+3. `make_candidates.py --split dev`: cross-class IoU 0.40 dedup, Delete-centre filter, gold annotation, v3 rendering; selftested on one dev scene (143 candidates).
+4. Arm A preflight, 5-step smoke, full 1,250-step training.
+5. Gate: `reports/ARM_B_VISUAL_REVIEW.json` must be PASS (AI visual review of mined backgrounds; cannot be auto-approved).
+6. Arm B preflight, smoke, training.
+7. Score Arm A and Arm B on dev candidates with exact ten-class likelihoods.
+8. `analyze_dev.py` writes `reports/DEV_RESULTS.json`.
+
+The only manual gate is step 5; it is reached during Arm A training, so review time does not extend the critical path if done in that window.
