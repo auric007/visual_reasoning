@@ -33,3 +33,14 @@ No experiment metrics yet. The earlier system-Python radar count failed because 
 ## Decision and next proposal
 
 Running preflight only. Preserve all existing jobs and source data. Do not open Test115 for this experiment unless development success is observed and the operating point is frozen.
+
+## Preflight milestones — 22 December 2026
+
+- `make_split.py` completed: 300 footprint-connected site groups; **287 fit scenes / 72 development scenes**, with **337 / 84 radar** before Delete filtering and 139 / 33 radar-bearing scenes. Fit and development are disjoint by whole footprint group. Test labels were not read. Report: `reports/SPLIT.md`.
+- Initial Arm A builds failed on three observed implementation issues: a missing `arm_a` output directory on background-only scenes, a truncated JPEG left by the interrupted first attempt, and an empty-label scene from which the code tried to choose a donor object. Fixes were compiled and rerun; no incomplete manifest was accepted.
+- A fourth build stopped on `25MAR31023143-S3DS-200014337603_01_P001`, an empty Train scene whose Delete polygon covers the entire image. Full-Delete scenes are now excluded from background mining.
+- The Delete audit found 807 fit object centers inside Delete polygons, including eight radar. Following `LABEL_RULES.md`, Delete pixels are blacked out for training and enclosed object centers are excluded. The shared fit radar pool is therefore 329 unique objects, with geometry variants supplying the fixed 1,000-row epoch. Evaluation retains full GT denominators and drops candidate centers in Delete under the documented UP42 P01 convention; this distinction is recorded in `config.json`.
+- A complete 10,000-row build passed geometry/file checks. CPU class+EOS preflight passed for all ten classes; largest selected pair was 1,334 tokens under the 2,048 cap. Contact-sheet inspection then found black/nodata background crops. A target-box pixel-quality filter (mean within .02–.98 and standard deviation > .01) was added and the build rerun under `delete_masked_v2_quality`; full training has not started.
+- `train_arm.py`, `score_candidates.py`, and `analyze_dev.py` pass syntax checks. A synthetic PR test initially used an incorrect expected FP count; after correcting the test expectation, AP=5/6 and best F1=.8 matched hand calculation. No model result exists.
+
+The first complete build took only a few minutes on the available CPU, but repeated quality corrections mean the ETA remains unmeasured for later stages. The five-step GPU smoke test still gates full training.
