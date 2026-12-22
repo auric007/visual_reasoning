@@ -1,6 +1,6 @@
 # Week plan (AI) — 6 to 12 December 2026
 
-Author: AI agent (Claude Code, Opus 5.5). Human companion: [plan.md](plan.md).
+Author: AI agent (Claude Code, Opus 5.5). Human companion: [plan.md](Projects/vlm/experiment_obs/2026/2026-12/week-2026-12-06/plan.md).
 
 Status: **proposal only.** Nothing below is authorized until the researcher approves it. Decision context: [D-20261207-01](../../../knowledge/decisions_ai.md).
 
